@@ -17,7 +17,7 @@ Presentación interactiva en **Three.js + TypeScript + Vite** del patrón de dis
 
 ### 1. Clonar el repositorio
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/Artfal0-0/MetodoPlantilla.git
 cd MetodoPlantilla
 ```
 
