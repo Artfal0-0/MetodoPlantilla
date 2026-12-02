@@ -1,0 +1,22 @@
+{
+  "name": "metodo-plantilla-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:diagram": "vite --config vite.diagram.config.ts",
+    "dev:all": "node scripts/dev-all.mjs",
+    "build": "tsc && vite build",
+    "build:diagram": "tsc && vite build --config vite.diagram.config.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Construye una casa con código · Método Plantilla</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fx: #25d0ff;
+      --vr: #ff9a2e;
+      --card: rgba(16, 22, 44, .84);
+      --tx: #e8eeff;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 30%, #1c2a5a 0%, #0b1020 70%);
+      color: var(--tx);
+      font-family: "Trebuchet MS", system-ui, sans-serif
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      touch-action: none
+    }
+
+    .ui {
+      position: fixed;
+      z-index: 2
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #2c3a70;
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+      overflow: auto
+    }
+
+    #head {
+      left: 14px;
+      top: calc(env(safe-area-inset-top, 0px) + 12px)
+    }
+
+    #head h1 {
+      margin: 0 0 8px;
+      font-size: 21px
+    }
+
+    #head p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      opacity: .7
+    }
+
+    #tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    #panel {
+      right: 14px;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      width: 350px;
+      max-height: calc(100% - 120px)
+    }
+
+    #opts {
+      left: 14px;
+      top: calc(env(safe-area-inset-top, 0px) + 112px);
+      width: 260px;
+      max-height: calc(100% - 130px);
+      font-size: 13px
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 15px
+    }
+
+    h3 {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--vr)
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      margin-bottom: 8px
+    }
+
+    .legend .f {
+      color: var(--fx)
+    }
+
+    .legend .v {
+      color: var(--vr)
+    }
+
+    pre {
+      margin: 0;
+      font: 12.5px/1.6 Consolas, "Courier New", monospace;
+      white-space: pre-wrap
+    }
+
+    .ln {
+      padding: 1px 8px;
+      border-left: 3px solid transparent;
+      border-radius: 4px;
+      opacity: .35;
+      transition: .3s;
+      white-space: pre
+    }
+
+    .ln.fx {
+      border-color: var(--fx)
+    }
+
+    .ln.vr {
+      border-color: var(--vr)
+    }
+
+    .ln.fx b {
+      color: var(--fx)
+    }
+
+    .ln.vr b {
+      color: var(--vr)
+    }
+
+    .ln.done {
+      opacity: .95
+    }
+
+    .ln.act {
+      opacity: 1;
+      background: rgba(255, 255, 255, .12);
+      animation: pul 1s ease-in-out infinite alternate
+    }
+
+    .ln i {
+      opacity: .6;
+      font-style: normal
+    }
+
+    @keyframes pul {
+      to {
+        background: rgba(255, 255, 255, .04)
+      }
+    }
+
+    @keyframes fl {
+      from {
+        background: rgba(255, 154, 46, .35)
+      }
+
+      to {
+        background: rgba(255, 154, 46, .08)
+      }
+    }
+
+    #sub,
+    #code2 {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 154, 46, .08);
+      border: 1px dashed var(--vr);
+      border-radius: 10px;
+      color: #ffd9ad
+    }
+
+    #code2.fl {
+      animation: fl .9s ease-out
+    }
+
+    .msg {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.45
+    }
+
+    .msg.win {
+      color: #9dffb8;
+      font-weight: bold
+    }
+
+    #bar {
+      left: 0;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 0 10px
+    }
+
+    button {
+      font: inherit;
+      font-size: 14px;
+      color: var(--tx);
+      background: #18214a;
+      border: 1px solid #34448a;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #223070
+    }
+
+    button.on {
+      background: var(--vr);
+      color: #1a1000;
+      border-color: var(--vr);
+      font-weight: bold
+    }
+
+    button.go {
+      background: linear-gradient(90deg, #17b5ff, #7b5cff);
+      border: 0;
+      font-weight: bold
+    }
+
+    .sep {
+      width: 1px;
+      background: #34448a;
+      margin: 0 4px
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .sw {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid #34448a
+    }
+
+    .sw.on {
+      border: 3px solid #fff;
+      transform: scale(1.12)
+    }
+
+    #hint {
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
+      font-size: 12px;
+      opacity: .55
+    }
+
+    @media(max-width:760px) {
+      #head h1 {
+        font-size: 16px;
+        margin-bottom: 6px
+      }
+
+      #head p,
+      #hint {
+        display: none
+      }
+
+      button {
+        padding: 7px 11px;
+        font-size: 13px
+      }
+
+      #panel {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        top: auto;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
+        max-height: 32vh;
+        padding: 10px
+      }
+
+      pre {
+        font-size: 11px
+      }
+
+      body.m2 #panel {
+        bottom: auto;
+        top: calc(env(safe-area-inset-top, 0px) + 82px);
+        max-height: 24vh
+      }
+
+      body.m2 #opts {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        top: auto;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+        max-height: 36vh
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="head" class="ui">
+    <h1>🏠 Construye una casa con código</h1>
+    <p>Patrón de diseño: Método Plantilla · arrastra para girar, rueda para acercar</p>
+    <div id="tabs"><button id="t1" class="on">1 · Paso a paso</button><button id="t2">2 · Constructor
+        interactivo</button></div>
+  </div>
+
+  <aside id="panel" class="ui card">
+    <div id="p1">
+      <h2>El esqueleto (clase Casa)</h2>
+      <div class="legend"><span class="f">▍Fijo: igual en todas</span><span class="v">▍Cambia</span></div>
+      <pre id="tpl"></pre>
+      <pre id="sub"></pre>
+      <p id="msg" class="msg"></p>
+    </div>
+    <div id="p2" hidden>
+      <h2>Tu clase, escrita al instante</h2>
+      <pre id="code2"></pre>
+      <p class="msg" style="font-size:13px;opacity:.85">Solo aparece lo que cambias: todo lo demás lo hereda de
+        <b>Casa</b>. ¡Prueba a activar cosas!</p>
+    </div>
+  </aside>
+
+  <aside id="opts" class="ui card" hidden></aside>
+
+  <div id="bar" class="ui">
+    <div id="vbtns" style="display:contents"></div>
+    <div class="sep"></div>
+    <button class="go" id="bAuto">▶ Construir</button><button id="bNext">Siguiente pieza</button><button id="bReset">↺
+      Reiniciar</button>
+  </div>
+  <div id="hint" class="ui">Cambia de casa a mitad de obra y mira qué se queda quieto 👀</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75 }, o));
+    const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m };
+    const glass = (w, h, d, x, y, z, c = 0xffc861) => { const m = box(w, h, d, M(0x222, { emissive: c, emissiveIntensity: .75 }), x, y, z); m.material.userData.keep = true; return m };
+    const Y0 = .3, WH = 2.6, TOP = Y0 + WH, RH = 1.8, ANG = Math.atan(RH / 3), C0 = 0xf4ecd8, R0 = 0xe0523f;
+    const puffGroups = new Set();
+
+    /* ===== La clase base con el MÉTODO PLANTILLA ===== */
+    const PASOS = ['cimientos', 'paredTrasera', 'paredIzquierda', 'paredDerecha', 'paredFrontal', 'ventanas', 'puerta', 'techo', 'extra'];
+    const VARIABLE = [0, 0, 0, 0, 0, 0, 1, 0, 1];
+    class Casa {
+      constructor() { this.mp = M(this.colorParedes()); this.mt = M(this.colorTecho(), { roughness: .55 }) }
+      colorParedes() { return C0 }   // gancho
+      colorTecho() { return R0 }     // gancho
+      paso(i) { return this[PASOS[i]]() }   // la plantilla siempre sigue este orden
+      cimientos() { const g = new THREE.Group(); g.add(box(7, .3, 5, M(0x9aa3ad), 0, .15, 0)); return g }
+      gable(z) {
+        const s = new THREE.Shape(); s.moveTo(-3, 0); s.lineTo(3, 0); s.lineTo(0, RH); s.closePath();
+        const geo = new THREE.ExtrudeGeometry(s, { depth: .2, bevelEnabled: false }); geo.translate(0, 0, -.1);
+        const t = new THREE.Mesh(geo, this.mp); t.position.set(0, TOP, z); t.castShadow = true; return t
+      }
+      paredTrasera() { const g = new THREE.Group(); g.add(box(6, WH, .2, this.mp, 0, Y0 + WH / 2, -2), this.gable(-2)); return g }
+      paredFrontal() { const g = new THREE.Group(); g.add(box(6, WH, .2, this.mp, 0, Y0 + WH / 2, 2), this.gable(2)); return g }
+      paredIzquierda() { return box(.2, WH, 3.8, this.mp, -3, Y0 + WH / 2, 0) }
+      paredDerecha() { return box(.2, WH, 3.8, this.mp, 3, Y0 + WH / 2, 0) }
+      paredes() { const g = new THREE.Group(); g.add(this.paredTrasera(), this.paredIzquierda(), this.paredDerecha(), this.paredFrontal()); g.userData.mat = this.mp; return g }
+      ventanas() {
+        const g = new THREE.Group();
+        const win = (x, z, ry) => {
+          const v = new THREE.Group();
+          v.add(box(1.1, 1.1, .12, M(0xffffff), 0, 0, 0), glass(.85, .85, .14, 0, 0, 0), box(.05, .85, .17, M(0xffffff), 0, 0, 0), box(.85, .05, .17, M(0xffffff), 0, 0, 0));
+          v.position.set(x, Y0 + 1.5, z); v.rotation.y = ry; g.add(v)
+        };
+        win(-2, 2.1, 0); win(2, 2.1, 0); win(-3.1, 0, Math.PI / 2); win(3.1, 0, Math.PI / 2); win(-3.1, -1.1, Math.PI / 2); return g
+      }
+      puertaNormal() {
+        const g = new THREE.Group();
+        g.add(box(1, 1.7, .12, M(0xb5651d), 0, Y0 + .85, 2.15), box(1.5, .1, .6, M(0x9aa3ad), 0, Y0 + .05, 2.45));
+        const k = new THREE.Mesh(new THREE.SphereGeometry(.07), M(0xffd34d)); k.position.set(.3, Y0 + .85, 2.25); g.add(k); return g
+      }
+      puertaGaraje() {
+        const g = new THREE.Group(); g.add(box(2.6, .05, 1.8, M(0x3a3f4a), 0, Y0 + .03, 3.1));
+        for (let i = 0; i < 6; i++)g.add(box(2.4, .28, .12, M(i % 2 ? 0xc9d1d9 : 0xdde3e9), 0, Y0 + .15 + i * .3, 2.15)); return g
+      }
+      puertaArco() {
+        const g = new THREE.Group(), m = M(0x7a3fbf); g.add(box(1, 1.2, .12, m, 0, Y0 + .6, 2.15));
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .12, 20), m); c.rotation.x = Math.PI / 2; c.position.set(0, Y0 + 1.2, 2.15); c.castShadow = true; g.add(c);
+        g.add(box(1.5, .1, .6, M(0x9aa3ad), 0, Y0 + .05, 2.45)); return g
+      }
+      puerta() { return this.puertaNormal() }   // gancho
+      techo() {
+        const g = new THREE.Group(), L = Math.hypot(3, RH) + .4;
+        [1, -1].forEach(s => { const p = box(L, .16, 4.5, this.mt, s * 1.55, TOP + RH / 2 + .1, 0); p.rotation.z = -s * ANG; g.add(p) });
+        g.add(box(.3, .2, 4.55, M(0x555a66), 0, TOP + RH + .05, 0)); g.userData.mat = this.mt; return g
+      }
+      extra() { return null }                   // gancho vacío por defecto
+      /* piezas opcionales que una subclase puede usar en extra() */
+      chimenea() {
+        const g = new THREE.Group(); g.add(box(.55, 1.5, .55, M(0x8a4b3a), 1.9, 4.35, -.9), box(.75, .15, .75, M(0x55302a), 1.9, 5.15, -.9));
+        g.userData.puffs = [...Array(6)].map(() => { const p = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 10), new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true })); g.add(p); return p });
+        puffGroups.add(g); return g
+      }
+      tragaluz() { const g = new THREE.Group(), s = glass(.9, .08, .9, -1.45, TOP + RH / 2 + .26, .5, 0x7fe3ff); s.rotation.z = ANG; g.add(s); return g }
+      solar() { const g = new THREE.Group();[.3, 1.45].forEach(z => { const p = box(2.4, .07, 1, M(0x16307a, { metalness: .6, roughness: .25 }), 1.55, TOP + RH / 2 + .27, z); p.rotation.z = -ANG; g.add(p) }); return g }
+      arbol() {
+        const g = new THREE.Group(); g.add(box(.35, 1.2, .35, M(0x6b4423), -5.3, .6, 1.2));
+        [[1.1, 1.8, 2.1, 0x2e9e5b], [.8, 1.4, 3.1, 0x3fbf6e]].forEach(([r, h, y, c]) => { const k = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), M(c)); k.position.set(-5.3, y, 1.2); k.castShadow = true; g.add(k) }); return g
+      }
+      cerca() {
+        const g = new THREE.Group(), w = M(0xffffff);
+        [[-4.4, -2], [2, 4.4]].forEach(([a, b]) => {
+          for (let x = a; x <= b + .01; x += .8)g.add(box(.12, .7, .12, w, x, .35, 4.7));
+          g.add(box(b - a, .08, .06, w, (a + b) / 2, .3, 4.7), box(b - a, .08, .06, w, (a + b) / 2, .55, 4.7))
+        }); return g
+      }
+    }
+    class CasaClasica extends Casa { }
+    class CasaTragaluz extends Casa { extra() { const g = new THREE.Group(); g.add(this.chimenea(), this.tragaluz()); return g } }
+    class CasaGaraje extends Casa { puerta() { return this.puertaGaraje() } }
+    class CasaPro extends CasaTragaluz { puerta() { return this.puertaGaraje() } }
+    const VARS = [
+      { n: '🏡 Clásica', c: CasaClasica, code: 'class CasaClasica extends Casa {\n  // no cambia nada: usa la plantilla tal cual\n}' },
+      { n: '🔥 Chimenea + tragaluz', c: CasaTragaluz, code: 'class CasaTragaluz extends Casa {\n  extra() { chimenea(); tragaluz(); }\n}' },
+      { n: '🚗 Garaje', c: CasaGaraje, code: 'class CasaGaraje extends Casa {\n  puerta() { return puertaGaraje(); }\n}' },
+      { n: '🚀 Pro (las dos)', c: CasaPro, code: 'class CasaPro extends CasaTragaluz {\n  puerta() { return puertaGaraje(); }\n}' }
+    ];
+    const MSG = [
+      'Primero los cimientos: iguales en TODAS las casas. Se escriben una sola vez en la clase base.',
+      'Pared trasera: paso fijo. La plantilla siempre arranca así, sin importar el tipo de casa.',
+      'Pared izquierda: también fija.', 'Pared derecha: ya casi está el cascarón.',
+      'Pared frontal: se cierra el esqueleto. ¡Nada de esto cambia entre casas!',
+      'Ventanas: otro paso fijo. Mira cuánto código te ahorras sin repetirlo. 😉',
+      '⚡ ¡Aquí cambia algo! Cada subclase decide qué puerta pone (paso variable).',
+      'El techo base es fijo para todas las casas.', ''
+    ];
+
+    /* ===== Escena ===== */
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; document.body.prepend(renderer.domElement);
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, .1, 200);
+    scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x223355, .9));
+    const sun = new THREE.DirectionalLight(0xfff0d0, 1.1); sun.position.set(8, 14, 9); sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 64), M(0x1d3347)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(8.8, 9, 64), new THREE.MeshBasicMaterial({ color: 0x25d0ff })); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; scene.add(ring);
+    const grid = new THREE.GridHelper(16, 16, 0x2e4a66, 0x253b52); grid.position.y = .01; scene.add(grid);
+    const sp = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * 6.28, b = Math.random() * 1.3, r = 45 + Math.random() * 20; sp[i * 3] = Math.cos(a) * Math.cos(b) * r; sp[i * 3 + 1] = Math.sin(b) * r + 5; sp[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .45, transparent: true, opacity: .8 })); scene.add(stars);
+
+    let th = .7, ph = 1.15, rad = 17, idle = 0, drag = false, lx = 0, ly = 0; const cv = renderer.domElement;
+    cv.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; idle = 0; cv.setPointerCapture(e.pointerId) });
+    cv.addEventListener('pointerup', () => drag = false);
+    cv.addEventListener('pointermove', e => { if (!drag) return; th -= (e.clientX - lx) * .008; ph = Math.min(1.5, Math.max(.35, ph - (e.clientY - ly) * .006)); lx = e.clientX; ly = e.clientY });
+    cv.addEventListener('wheel', e => { e.preventDefault(); rad = Math.min(30, Math.max(8, rad + e.deltaY * .01)) }, { passive: false });
+    function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
+    addEventListener('resize', resize); resize();
+
+    /* ===== Motor de piezas ===== */
+    const $ = id => document.getElementById(id), slots = {}, anims = [], flash = new Set();
+    let confetti = null;
+    const bounce = t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) { t -= 1.5 / d; return n * t * t + .75 } if (t < 2.5 / d) { t -= 2.25 / d; return n * t * t + .9375 } t -= 2.625 / d; return n * t * t + .984375 };
+    function place(key, g, delay = 0, v = 0) { if (!g) return; g.position.y = 30; scene.add(g); slots[key] = g; anims.push({ g, t: -delay, dur: 1.1, type: 'in', v }) }
+    function removeSlot(key) {
+      const g = slots[key]; if (!g) return; delete slots[key];
+      for (let k = anims.length - 1; k >= 0; k--)if (anims[k].g === g) anims.splice(k, 1); anims.push({ g, t: 0, dur: .6, type: 'out' })
+    }
+    function clearAll() { Object.keys(slots).forEach(removeSlot) }
+    function glow(m) { m.emissive.set(0xff8a1f); m.emissiveIntensity = .8; flash.add(m) }
+    function party() {
+      if (confetti) scene.remove(confetti.pts);
+      const n = 160, p = new Float32Array(n * 3), c = new Float32Array(n * 3), v = [], col = new THREE.Color();
+      for (let i = 0; i < n; i++) { p.set([0, 5, 0], i * 3); v.push([(Math.random() - .5) * 10, Math.random() * 9 + 4, (Math.random() - .5) * 10]); col.setHSL(Math.random(), 1, .6); c.set([col.r, col.g, col.b], i * 3) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .3, vertexColors: true, transparent: true })); scene.add(pts); confetti = { pts, v, t: 0 };
+    }
+
+    /* ===== MODO 1: paso a paso ===== */
+    let mode = 1, vi = 0, inst1 = new VARS[0].c(), built = 0, auto = false, tmr = 0, msgTxt = '';
+    $('tpl').innerHTML = '<div style="opacity:.7">construir() {  // método plantilla</div>' + PASOS.map((p, i) => `<div class="ln ${VARIABLE[i] ? 'vr' : 'fx'}"><b>  ${p}</b>();<i> // ${VARIABLE[i] ? (i === 8 ? '⚡ hook' : '⚡ cambia') : 'fijo'}</i></div>`).join('') + '<div style="opacity:.7">}</div>';
+    const rows = [...document.querySelectorAll('.ln')];
+    function refresh1() {
+      rows.forEach((r, i) => { r.classList.toggle('done', i < built); r.classList.toggle('act', i === built - 1) });
+      $('sub').textContent = VARS[vi].code;
+      document.querySelectorAll('#vbtns button').forEach((b, i) => b.classList.toggle('on', i === vi));
+      const m = $('msg');
+      if (!built) { m.className = 'msg'; m.textContent = 'Elige un tipo de casa y pulsa «Construir» o «Siguiente pieza».' }
+      else if (built < 9) { m.className = 'msg'; m.textContent = msgTxt }
+      else { m.className = 'msg win'; m.textContent = '🚀 ¡Mismo esqueleto, casas distintas! Escribiste la plantilla una vez y cada subclase solo cambió lo suyo. Así piensan los ingenieros de software: crear una vez, reutilizar siempre. ¿Te animas a estudiar Ingeniería de Software?' }
+    }
+    function next() {
+      if (built >= 9) return; const i = built++, g = inst1.paso(i); place(PASOS[i], g, 0, VARIABLE[i]);
+      msgTxt = i === 8 ? (g ? '⚡ Último paso: el hook extra() está sobrescrito. Esta subclase añade chimenea y tragaluz.' : '⚡ Último paso: el hook extra() no hace nada en esta casa, y eso también es válido.') : MSG[i];
+      if (built === 9) setTimeout(party, 900); refresh1();
+    }
+    function reset1() { auto = false; clearAll(); built = 0; refresh1() }
+    function setVariant(i) {
+      vi = i; inst1 = new VARS[i].c();
+      [6, 8].forEach(k => { if (built > k) { removeSlot(PASOS[k]); place(PASOS[k], inst1.paso(k), k === 8 ? .3 : 0, 1) } });
+      if (built === 9) party(); refresh1()
+    }
+    VARS.forEach((v, i) => { const b = document.createElement('button'); b.textContent = v.n; b.onclick = () => setVariant(i); $('vbtns').appendChild(b) });
+    $('bNext').onclick = () => { auto = false; next() }; $('bReset').onclick = reset1;
+    $('bAuto').onclick = () => { if (built >= 9) reset1(); auto = true; tmr = built ? 1 : .2 };
+
+    /* ===== MODO 2: constructor interactivo ===== */
+    const cfg = { puerta: 'normal', paredes: C0, techo: R0, ex: new Set() };
+    const WALLS = [C0, 0xffd1dc, 0xbfe3ff, 0xc9f2c7, 0xffe08a], ROOFS = [R0, 0x3b82f6, 0x2e9e5b, 0x7c4dff, 0x333a4a];
+    const DOORS = { normal: ['🚪 Normal', 'puertaNormal'], garaje: ['🚗 Garaje', 'puertaGaraje'], arco: ['🟣 Arco', 'puertaArco'] };
+    const EXTRAS = { chimenea: '🔥 Chimenea', tragaluz: '🪟 Tragaluz', solar: '☀️ Paneles solares', arbol: '🌲 Árbol', cerca: '🪵 Cerca' };
+    let inst2 = null;
+    const hex = c => '#' + c.toString(16).padStart(6, '0');
+    function nuevaInst() {
+      class MiCasa extends Casa { } const P = MiCasa.prototype;
+      if (cfg.puerta !== 'normal') P.puerta = Casa.prototype[DOORS[cfg.puerta][1]];
+      if (cfg.paredes !== C0) P.colorParedes = () => cfg.paredes;
+      if (cfg.techo !== R0) P.colorTecho = () => cfg.techo;
+      return inst2 = new MiCasa()
+    }
+    function code2() {
+      const L = [];
+      if (cfg.puerta !== 'normal') L.push(`  puerta() { return ${DOORS[cfg.puerta][1]}(); }`);
+      if (cfg.paredes !== C0) L.push(`  colorParedes() { return "${hex(cfg.paredes)}"; }`);
+      if (cfg.techo !== R0) L.push(`  colorTecho() { return "${hex(cfg.techo)}"; }`);
+      if (cfg.ex.size) L.push('  extra() {\n' + [...cfg.ex].map(k => `    ${k}();`).join('\n') + '\n  }');
+      $('code2').textContent = 'class MiCasa extends Casa {\n' + (L.length ? L.join('\n') : '  // vacía: ¡hereda todo de la plantilla!') + '\n}\n\n// se mantiene igual en todas las casas:\n// cimientos(), paredes(), ventanas(), techo()\n\nnew MiCasa().construir();';
+      const p = $('code2'); p.classList.remove('fl'); void p.offsetWidth; p.classList.add('fl');
+    }
+    function build2() {
+      clearAll(); nuevaInst(); let d = .2;
+      ['cimientos', 'paredes', 'ventanas', 'puerta', 'techo'].forEach(k => place(k, inst2[k](), d += .5, k === 'puerta'));
+      cfg.ex.forEach(k => place('x_' + k, inst2[k](), d += .4, 1)); code2(); syncOpts()
+    }
+    function toggleEx(k) { nuevaInst(); if (cfg.ex.has(k)) { cfg.ex.delete(k); removeSlot('x_' + k) } else { cfg.ex.add(k); place('x_' + k, inst2[k](), 0, 1) } code2(); syncOpts() }
+    function setDoor(t) { cfg.puerta = t; nuevaInst(); removeSlot('puerta'); place('puerta', inst2.puerta(), 0, 1); code2(); syncOpts() }
+    function setColor(kind, c) { cfg[kind] = c; nuevaInst(); const g = slots[kind === 'paredes' ? 'paredes' : 'techo']; if (g) g.userData.mat.color.set(c), glow(g.userData.mat); code2(); syncOpts() }
+    function random() { const pick = a => a[Math.random() * a.length | 0]; cfg.puerta = pick(Object.keys(DOORS)); cfg.paredes = pick(WALLS); cfg.techo = pick(ROOFS); cfg.ex = new Set(Object.keys(EXTRAS).filter(() => Math.random() < .5)); build2() }
+    (function () {
+      const o = $('opts');
+      const mk = (t, id) => { o.insertAdjacentHTML('beforeend', `<h3>${t}</h3><div class="row" id="${id}"></div>`); return $(id) };
+      const btn = (p, txt, fn, cls = '') => { const b = document.createElement('button'); b.innerHTML = txt; b.className = cls; b.onclick = fn; p.appendChild(b); return b };
+      o.insertAdjacentHTML('beforeend', '<h2>Elige las piezas</h2><div style="opacity:.7;font-size:12px">Los cimientos, paredes, ventanas y techo siempre son iguales.</div>');
+      const w = mk('Color de paredes · colorParedes()', 'oW'); WALLS.forEach(c => btn(w, '', () => setColor('paredes', c), 'sw').style.background = hex(c));
+      const r = mk('Color del techo · colorTecho()', 'oR'); ROOFS.forEach(c => btn(r, '', () => setColor('techo', c), 'sw').style.background = hex(c));
+      const d = mk('Puerta · puerta()', 'oD'); Object.entries(DOORS).forEach(([k, v]) => btn(d, v[0], () => setDoor(k)).dataset.k = k);
+      const e = mk('Extras · extra()', 'oE'); Object.entries(EXTRAS).forEach(([k, v]) => btn(e, v, () => toggleEx(k)).dataset.k = k);
+      o.insertAdjacentHTML('beforeend', '<h3>Más</h3><div class="row" id="oM"></div>');
+      btn($('oM'), '🎲 Sorpréndeme', random, 'go'); btn($('oM'), '↺ Reconstruir', build2);
+    })();
+    function syncOpts() {
+      document.querySelectorAll('#oW .sw').forEach((b, i) => b.classList.toggle('on', WALLS[i] === cfg.paredes));
+      document.querySelectorAll('#oR .sw').forEach((b, i) => b.classList.toggle('on', ROOFS[i] === cfg.techo));
+      document.querySelectorAll('#oD button').forEach(b => b.classList.toggle('on', b.dataset.k === cfg.puerta));
+      document.querySelectorAll('#oE button').forEach(b => b.classList.toggle('on', cfg.ex.has(b.dataset.k)));
+    }
+
+    /* ===== Cambio de modo ===== */
+    function setMode(m) {
+      mode = m; auto = false; document.body.classList.toggle('m2', m === 2);
+      $('t1').classList.toggle('on', m === 1); $('t2').classList.toggle('on', m === 2);
+      $('p1').hidden = m !== 1; $('p2').hidden = m !== 2; $('opts').hidden = m !== 2; $('bar').hidden = m !== 1; $('hint').hidden = m !== 1;
+      clearAll(); built = 0; if (m === 1) refresh1(); else build2();
+    }
+    $('t1').onclick = () => setMode(1); $('t2').onclick = () => setMode(2);
+
+    /* ===== Bucle ===== */
+    const att = o => { while (o) { if (o === scene) return true; o = o.parent } return false };
+    const clock = new THREE.Clock();
+    function loop() {
+      const dt = Math.min(clock.getDelta(), .05), T = clock.elapsedTime;
+      if (mode === 1 && auto && built < 9) { tmr += dt; if (tmr > 1.2) { tmr = 0; next() } }
+      for (let k = anims.length - 1; k >= 0; k--) {
+        const a = anims[k]; a.t += dt; if (a.t < 0) continue; const p = Math.min(a.t / a.dur, 1);
+        if (a.type === 'in') {
+          a.g.position.y = p < 1 ? (1 - bounce(p)) * 12 : 0;
+          if (p >= 1) { anims.splice(k, 1); a.g.traverse(o => { if (o.material && !o.material.userData.keep && o.material.emissive) { o.material.emissive.set(a.v ? 0xff8a1f : 0x1fd1ff); o.material.emissiveIntensity = .8; flash.add(o.material) } }) }
+        }
+        else { a.g.position.y = p * p * 14; a.g.rotation.y = p * 2; if (p >= 1) { scene.remove(a.g); anims.splice(k, 1) } }
+      }
+      flash.forEach(m => { m.emissiveIntensity -= dt * 1.6; if (m.emissiveIntensity <= 0) { m.emissiveIntensity = 0; flash.delete(m) } });
+      puffGroups.forEach(g => {
+        if (!att(g)) { if (!g.parent) puffGroups.delete(g); return }
+        g.userData.puffs.forEach((s, i) => { const u = (T * .35 + i / 6) % 1; s.position.set(1.9 + Math.sin(u * 7 + i) * .2, 5.4 + u * 2.4, -.9); s.scale.setScalar(.5 + u * 1.8); s.material.opacity = (1 - u) * .55 })
+      });
+      if (confetti) {
+        confetti.t += dt; const a = confetti.pts.geometry.attributes.position;
+        confetti.v.forEach((v, i) => { v[1] -= 14 * dt; a.array[i * 3] += v[0] * dt; a.array[i * 3 + 1] = Math.max(.05, a.array[i * 3 + 1] + v[1] * dt); a.array[i * 3 + 2] += v[2] * dt });
+        a.needsUpdate = true; confetti.pts.material.opacity = Math.max(0, 1 - confetti.t / 4);
+        if (confetti.t > 4) { scene.remove(confetti.pts); confetti = null }
+      }
+      idle += dt; if (!drag && idle > 2) th += dt * .18;
+      stars.rotation.y = T * .01; ring.material.color.setHSL((T * .05) % 1, .9, .6);
+      cam.position.set(Math.sin(th) * Math.sin(ph) * rad, 2 + Math.cos(ph) * rad, Math.cos(th) * Math.sin(ph) * rad);
+      cam.lookAt(0, 2, 0); renderer.render(scene, cam); requestAnimationFrame(loop);
+    }
+    refresh1(); loop();
+  </script>
+</body>
+
+</html>
