@@ -45,12 +45,12 @@ export interface DiagramSyncPayload {
   plots: SerializedHousePlotState[];
 }
 
-function getDiagramServerUrl(): string {
+function getDiagramServerUrls(): string[] {
   const host =
     typeof window !== 'undefined' && window.location.hostname
       ? window.location.hostname
       : 'localhost';
-  return `http://${host}:5174`;
+  return [`http://${host}:5174`, `http://${host}:5175`];
 }
 
 let pendingTimer: number | null = null;
@@ -58,27 +58,28 @@ let retryTimer: number | null = null;
 let latestPayload: DiagramSyncPayload | null = null;
 
 function postNow(payload: DiagramSyncPayload): void {
-  fetch(`${getDiagramServerUrl()}/api/state`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  })
-    .then((res) => {
-      if (res.ok && retryTimer !== null) {
-        window.clearTimeout(retryTimer);
+  const body = JSON.stringify(payload);
+  Promise.allSettled(
+    getDiagramServerUrls().map((url) =>
+      fetch(`${url}/api/state`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      })
+    )
+  ).then((results) => {
+    const anyFailed = results.some((r) => r.status === 'rejected');
+    if (!anyFailed && retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    } else if (anyFailed && retryTimer === null) {
+      retryTimer = window.setTimeout(() => {
         retryTimer = null;
-      }
-    })
-    .catch(() => {
-      // If :5174 starts after :5173, gently retry syncing the latest snapshot every 2.5s
-      if (retryTimer === null) {
-        retryTimer = window.setTimeout(() => {
-          retryTimer = null;
-          if (latestPayload) postNow(latestPayload);
-        }, 2500);
-      }
-    });
+        if (latestPayload) postNow(latestPayload);
+      }, 2500);
+    }
+  });
 }
 
 /**

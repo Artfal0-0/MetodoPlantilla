@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "dev:diagram": "vite --config vite.diagram.config.ts",
+    "dev:uml": "vite --config vite.uml.config.ts",
     "dev:all": "node scripts/dev-all.mjs",
     "build": "tsc && vite build",
     "build:diagram": "tsc && vite build --config vite.diagram.config.ts",
+    "build:uml": "tsc && vite build --config vite.uml.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {

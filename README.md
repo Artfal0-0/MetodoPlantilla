@@ -37,11 +37,15 @@ npm install
   ```bash
   npm run dev:diagram
   ```
+- **Terminal 3** (Diagrama UML 2D en tiempo real):
+  ```bash
+  npm run dev:uml
+  ```
 
 ### 4. Abrir en el navegador
 - **Escenario 3D (4 Casas):** [http://localhost:5173](http://localhost:5173)
 - **Diagrama UML 3D (Tiempo real):** [http://localhost:5174](http://localhost:5174)
-
+- **Diagrama UML 2D (Tiempo real):** [http://localhost:5175](http://localhost:5175)
 ---
 
 ## Otros comandos útiles
