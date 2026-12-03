@@ -1,5 +1,19 @@
 import { defineConfig, type Plugin } from 'vite';
-import type { IncomingMessage, ServerResponse } from 'http';
+
+interface MinimalReq {
+  url?: string;
+  method?: string;
+  on: (event: string, cb: (chunk?: { toString(): string }) => void) => void;
+}
+
+interface MinimalRes {
+  statusCode: number;
+  setHeader: (name: string, value: string) => void;
+  writeHead: (status: number, headers: Record<string, string>) => void;
+  flushHeaders?: () => void;
+  write: (chunk: string) => void;
+  end: (body?: string) => void;
+}
 
 /**
  * Lightweight zero-dependency real-time relay plugin running on port 5175
@@ -7,12 +21,14 @@ import type { IncomingMessage, ServerResponse } from 'http';
  */
 function uml2dSyncPlugin(): Plugin {
   let latestStateJson = '';
-  const clients = new Set<ServerResponse>();
+  const clients = new Set<MinimalRes>();
 
   return {
     name: 'uml2d-realtime-sync',
     configureServer(server) {
-      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next) => {
+      server.middlewares.use((rawReq, rawRes, next) => {
+        const req = rawReq as unknown as MinimalReq;
+        const res = rawRes as unknown as MinimalRes;
         const urlPath = (req.url || '/').split('?')[0];
 
         if (urlPath === '/' || urlPath === '/index.html') {
@@ -45,7 +61,7 @@ function uml2dSyncPlugin(): Plugin {
         if (urlPath === '/api/state' && req.method === 'POST') {
           let body = '';
           req.on('data', (chunk) => {
-            body += chunk.toString();
+            if (chunk) body += chunk.toString();
           });
           req.on('end', () => {
             latestStateJson = body;
